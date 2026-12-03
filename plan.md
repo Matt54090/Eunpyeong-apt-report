@@ -84,3 +84,8 @@ GitHub Actions (cron 22:37 UTC = 07:37 KST, 수동 실행: check / backfill / da
 ## (이전 작업) 경기 템플릿 HTML — 2026-12-03
 - 산출물: `gyeonggi-trades-template.html` (DATA 객체 → JS 렌더링, 가격은 만원 정수 입력)
 - 은평구 리포트의 `report/template.html`은 이 파일에서 파생했다. 바뀐 점: 출처 표기, 요약·알림 띠, 빈 표 문구, ㎡ 표기
+
+## 마무리 — 2026-12-03
+- 저장소 루트에 `CLAUDE.md` 작성(init 방식): 명령, 구조, 판정 규칙, 실제로 겪은 주의점, 작업 방식
+- 액션 버전 Node 24 메이저로 올림(e44eb9b), 인수인계 문서 `.handoff/HANDOFF.md` 작성(커밋 안 함)
+- 다음 확인: 2026-12-04 07:37 자동 실행 결과, 59㎡ 구간(50~65 vs 55~65) 결정
