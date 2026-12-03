@@ -2,7 +2,7 @@
 
 사용:
   python -m report.daily --mode check                 # API 접속·활용신청 점검(1개월씩)
-  python -m report.daily --mode backfill --from 200601 # 이력 채우기(있는 달은 건너뜀)
+  python -m report.daily --mode backfill --from 202101 # 이력 채우기(있는 달은 건너뜀)
   python -m report.daily --mode daily                  # 최근 N개월 재수집 → 신고가 판정 → HTML
 종료 코드: 0 정상, 2 수집 실패(실패 안내가 담긴 HTML은 그래도 만든다)
 """
@@ -234,7 +234,7 @@ def mode_daily(key, now, fetcher=None):
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", choices=["check", "backfill", "daily"], default="daily")
-    ap.add_argument("--from", dest="start", default="200601")
+    ap.add_argument("--from", dest="start", default="202101")
     ap.add_argument("--refresh", action="store_true")
     a = ap.parse_args(argv)
     now = datetime.now(KST)

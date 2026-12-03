@@ -20,7 +20,7 @@
 2. Settings → Pages → Source: **GitHub Actions**
 3. Actions → 「은평구 신고가 리포트」 → Run workflow
    1. `check` — 접속·활용신청 점검. 로그에 `[정상]` 두 줄이 나와야 함
-   2. `backfill` (start `200601`) — 이력 채우기, 약 500회 호출
+   2. `backfill` (start `202101`) — 이력 채우기, 약 144회 호출. 신고가는 2021-01 이후 이력 안에서의 최고가 기준
    3. `daily` — 첫 리포트 생성. 이후는 매일 자동
 
 ## 로컬에서 시험
