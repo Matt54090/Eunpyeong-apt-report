@@ -30,8 +30,8 @@
 | (예비) 아파트 매매 기본 | 아파트 매매 | — | 신청 완료, 코드에서는 사용 안 함 |
 
 - 매매 상세의 호출 주소, 요청 변수(LAWD_CD·DEAL_YMD·serviceKey·pageNo·numOfRows), 개발계정 일일 한도 1만 회는 포털 페이지에서 확인했다 [검증: data.go.kr 15126468·15126471 페이지].
-- 분양권의 호출 주소와 두 API의 응답 필드 이름은 포털 페이지에 없고 첨부 기술문서(.hwp)에만 있다 [미확인]. `check` 모드에서 실제 응답의 필드 목록을 출력해 확인한다.
-- 은평구 지역코드 `11380`도 [미확인]이다. `check` 모드 결과에 나오는 법정동 이름으로 확인한다.
+- [검증: 2026-12-03 Actions check 실행 로그] 두 API 모두 GitHub 러너(해외 IP)에서 정상 응답(202611 기준 매매 145건, 분양권 7건). 법정동이 갈현·구산·녹번·대조·불광·수색·신사·역촌·응암·증산·진관동으로 나와 은평구 코드 `11380` 확인. 응답 필드가 코드에서 쓰는 이름(aptSeq·aptNm·dealAmount·excluUseAr·floor·cdealType·umdNm·jibun·dealYear/Month/Day·dealingGbn)과 일치.
+- 분양권 응답에는 `aptSeq`가 없어 단지 식별은 대체 키(단지명+법정동+지번)를 쓴다. `ownershipGbn`(분/입) 필드도 있다.
 - 인증키 1개를 저장소 Secret `DATA_GO_KR_KEY`로 등록한다. 로컬 시험용 키는 `~/.kr-realestate-data/key.env`에 둔다(kr-realestate-data 스킬과 같은 위치).
 
 ## 4. 실행 구조
@@ -50,10 +50,10 @@ GitHub Actions (cron 22:37 UTC = 07:37 KST, 수동 실행: check / backfill / da
 | # | 작업 | 담당 | 시간 | 상태 |
 |---|---|---|---|---|
 | 1 | 코드·워크플로·테스트 작성 | Claude | — | 완료(오프라인 테스트 13개 통과, 모의 리포트 화면 확인) |
-| 2 | GitHub에 빈 저장소 만들기(예: `eunpyeong-apt-report`, Public) | 사용자 | 2분 | 대기 |
-| 3 | 저장소를 이 세션에 연결하고 코드 push | Claude | 5분 | 2 이후 |
-| 4 | Secret 등록(`gh secret set`), Pages 소스를 GitHub Actions로 설정 | 사용자 | 5분 | 3 이후 |
-| 5 | Run workflow: `check` → 필드·지역코드·해외 IP 접속 확인 | 사용자, Claude가 로그 판독 | 5분 | |
+| 2 | GitHub 저장소 `Matt54090/Eunpyeong-apt-report` | 사용자 | 2분 | 완료 |
+| 3 | 코드 push | Claude | 5분 | 완료 |
+| 4 | Secret 등록(웹), Pages 소스 GitHub Actions | 사용자 | 5분 | 완료 |
+| 5 | Run workflow: `check` → 필드·지역코드·해외 IP 접속 확인 | 사용자, Claude가 로그 판독 | 5분 | 완료(정상) |
 | 6 | Run workflow: `backfill` 200601~ (약 500회 호출) | 사용자 | 10~30분 | |
 | 7 | Run workflow: `daily` → 리포트 확인 및 신고가 3건 수동 대조 | 함께 | 20분 | |
 | 8 | PC 데이터 폴더에 clone | 사용자 | 5분 | 용량 수십 MB 수준 [추론] |
