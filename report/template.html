@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>은평구 아파트 신고가 리포트</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root {
+    --ink: #1f2329;
+    --sub: #6b7280;
+    --faint: #9aa0a8;
+    --line: #ececef;
+    --red: #e0383e;   --red-bg: #fdecee;
+    --navy: #2b3a55;  --navy-bg: #eceef2;
+    --blue: #2f7fd1;  --blue-bg: #e6f0fa;
+    --buy: #2f6fe0;   --presale: #7b3fd1;
+    --green: #19c463;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Pretendard, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    color: var(--ink); background: #fafafa;
+  }
+  .page { max-width: 1000px; margin: 0 auto; background: #fff; padding-bottom: 32px; }
+
+  /* ---------- 헤더 ---------- */
+  .header {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    padding: 28px 32px 20px; border-bottom: 2px solid var(--ink);
+  }
+  .header h1 { font-size: 60px; font-weight: 900; letter-spacing: -2px; line-height: 1; }
+  .header .date { margin-top: 14px; font-size: 18px; color: var(--sub); }
+  .header .date b.buy { color: var(--buy); }
+  .header .date b.presale { color: var(--presale); }
+
+  .source { text-align: right; font-size: 14px; color: var(--sub); line-height: 1.6; }
+  .notice { margin: 16px 32px 0; padding: 10px 14px; background: #fff4e5; border: 1px solid #f5c37a; color: #8a4b00; font-size: 15px; border-radius: 6px; }
+  .summary { margin: 14px 32px 0; font-size: 16px; color: #3b3f45; font-weight: 600; }
+  .empty-block { text-align: center; color: var(--faint); font-size: 15px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+  td.empty { text-align: center; color: var(--faint); font-size: 15px; height: 56px; }
+
+  /* ---------- 섹션 ---------- */
+  .section { margin: 16px 32px 0; }
+  .section-title {
+    font-size: 24px; font-weight: 800; padding: 9px 18px;
+    border-left: 5px solid; letter-spacing: -0.5px;
+  }
+  .theme-red  .section-title { color: var(--red);  background: var(--red-bg);  border-color: var(--red); }
+  .theme-navy .section-title { color: var(--navy); background: var(--navy-bg); border-color: var(--navy); }
+  .theme-blue .section-title { color: var(--blue); background: var(--blue-bg); border-color: var(--blue); }
+
+  .scroll { overflow-x: auto; }
+
+  /* ---------- 거래 표 ---------- */
+  table.trades { width: 100%; min-width: 860px; border-collapse: collapse; table-layout: fixed; }
+  .trades th {
+    font-size: 13px; font-weight: 600; color: var(--sub); text-align: left;
+    background: #f7f7f8; padding: 6px 4px; border-bottom: 1px solid var(--line);
+  }
+  .trades td { padding: 0 4px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  .trades.has-delta td { height: 51px; }
+  .trades td { height: 35px; }
+  .trades .c-rank  { width: 40px; text-align: center; }
+  .trades .c-price { width: 175px; text-align: right; padding-right: 18px; }
+  .trades .c-sgg   { width: 150px; }
+  .trades .c-dong  { width: 105px; }
+  .trades .c-area  { width: 105px; text-align: center; }
+  .trades .c-date  { width: 68px; text-align: center; }
+
+  td.c-rank { font-size: 16px; font-weight: 600; color: var(--faint); }
+  .name-wrap { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .name { font-size: 18px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .badge {
+    flex: none; font-size: 11px; font-weight: 700; color: #fff;
+    padding: 2px 5px; border-radius: 3px; line-height: 1.3;
+  }
+  .badge.presale { background: var(--presale); }
+  .badge.high { background: var(--red); }
+
+  .price { font-size: 19px; font-weight: 800; letter-spacing: -0.3px; }
+  .delta { font-size: 13px; font-weight: 700; color: var(--red); margin-top: 1px; }
+  .delta.down { color: var(--buy); }
+  .delta.same { color: var(--faint); font-weight: 500; }
+
+  td.c-sgg, td.c-dong { font-size: 16px; color: #3b3f45; }
+  .area { font-size: 16px; font-weight: 600; }
+  .area small { font-size: 12px; font-weight: 400; color: var(--faint); }
+  td.c-date { font-size: 14px; color: var(--sub); }
+
+  tr.top { background: linear-gradient(90deg, #fff6d6 0%, #fffbea 45%, #ffffff 100%); }
+
+  /* ---------- 시군구 그리드 ---------- */
+  .regions {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    grid-auto-flow: column; min-width: 860px;
+  }
+  .region {
+    display: grid; grid-template-columns: 40px 1fr 110px; align-items: center;
+    height: 37.5px; border-bottom: 1px solid var(--line); padding-right: 8px;
+  }
+  .region.col-gap { border-left: 1px solid var(--line); }
+  .region .r-rank { text-align: center; font-size: 15px; color: var(--faint); }
+  .region .r-name { text-align: center; font-size: 17px; }
+  .region .r-count { font-size: 17px; color: #3b3f45; }
+  .region .r-count em { font-style: normal; font-size: 12px; font-weight: 600; color: var(--red); margin-left: 6px; }
+</style>
+</head>
+<body>
+<div class="page" id="page"></div>
+
+<script>
+/* =====================================================================
+   DATA — 실습 내용은 여기만 고치면 됩니다.
+   - price, delta: 만원 단위 정수 (329500 → "32억 9,500만원")
+   - delta: 양수=▲상승, 음수=▼하락, 0=동일가, null=표시 안 함
+   - area: 평(숫자) 또는 null(→ "-"), floor: 층(숫자)
+   - tag: "분양권" | "신고가" | null
+   - sections 순서대로 화면에 그려짐. theme: "red" | "navy" | "blue"
+   - 아래 값은 첨부 이미지(12월 2일자 경기)를 옮겨 둔 예시입니다.
+   ===================================================================== */
+const DATA = /*DATA_START*/{
+  "region": "서울 은평구", "dateLabel": "12월 3일(목)",
+  "summary": "새로 공개 0건 · 신고가 0건 · 동일가 0건 · 해제 0건",
+  "sourceLines": ["국토교통부 실거래가 공개자료", "조회 2026-12-03 07:40 KST"],
+  "notice": null,
+  "sections": []
+}/*DATA_END*/;
+
+/* ===================== 렌더링 (보통은 수정 불필요) ===================== */
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function formatWon(manwon) {
+  const eok = Math.floor(manwon / 10000), rest = manwon % 10000;
+  if (eok && rest) return `${eok}억 ${rest.toLocaleString("ko-KR")}만원`;
+  if (eok) return `${eok}억원`;
+  return `${rest.toLocaleString("ko-KR")}만원`;
+}
+
+function deltaHtml(d) {
+  if (d === null || d === undefined) return "";
+  if (d === 0) return `<div class="delta same">동일가</div>`;
+  return d > 0
+    ? `<div class="delta">▲${formatWon(d)}</div>`
+    : `<div class="delta down">▼${formatWon(-d)}</div>`;
+}
+
+const CROWN = `<svg width="20" height="16" viewBox="0 0 24 18" aria-label="1위"><path d="M2 5l5 5 5-8 5 8 5-5-2 12H4z" fill="#f2b41b"/><rect x="4" y="15" width="16" height="2.5" rx="1" fill="#e0a010"/></svg>`;
+
+function renderTrades(sec) {
+  const rows = sec.rows.map((r, i) => {
+    const badge = r.tag ? `<span class="badge ${r.tag === "분양권" ? "presale" : "high"}">${esc(r.tag)}</span>` : "";
+    return `<tr class="${i === 0 ? "top" : ""}">
+      <td class="c-rank">${i === 0 ? CROWN : i + 1}</td>
+      <td><div class="name-wrap"><span class="name" title="${esc(r.name)}">${esc(r.name)}</span>${badge}</div></td>
+      <td class="c-price"><div class="price">${formatWon(r.price)}</div>${sec.showDelta ? deltaHtml(r.delta) : ""}</td>
+      <td class="c-sgg">${esc(r.sgg)}</td>
+      <td class="c-dong">${esc(r.dong)}</td>
+      <td class="c-area"><span class="area">${r.areaText ?? ((r.area ?? "-") + (r.area ? "평" : ""))}<small>·${esc(r.floor)}층</small></span></td>
+      <td class="c-date">${esc(r.date)}</td>
+    </tr>`;
+  }).join("") || `<tr><td colspan="7" class="empty">${esc(sec.emptyText || "해당 거래 없음")}</td></tr>`;
+  return `<div class="scroll"><table class="trades ${sec.showDelta ? "has-delta" : ""}">
+    <thead><tr>
+      <th class="c-rank">#</th><th>아파트명</th><th class="c-price">가격</th>
+      <th class="c-sgg">시군구</th><th class="c-dong">동</th><th class="c-area">면적·층</th><th class="c-date">계약일</th>
+    </tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
+function renderRegions(sec) {
+  const cols = sec.columns || 3;
+  const perCol = Math.ceil(sec.rows.length / cols);
+  const cells = sec.rows.map(([name, count, high], i) => `
+    <div class="region ${i >= perCol ? "col-gap" : ""}">
+      <span class="r-rank">${i + 1}</span>
+      <span class="r-name">${esc(name)}</span>
+      <span class="r-count">${count}건${high ? `<em>신고가 ${high}</em>` : ""}</span>
+    </div>`).join("");
+  if (!cells) return `<p class="empty-block">오늘 새로 공개된 거래가 없습니다</p>`;
+  return `<div class="scroll"><div class="regions" style="grid-template-columns:repeat(${cols},1fr);grid-template-rows:repeat(${perCol},auto)">${cells}</div></div>`;
+}
+
+function render(d) {
+  const head = `<header class="header">
+    <div><h1>${esc(d.region)}</h1>
+      <p class="date">${esc(d.dateLabel)} <b class="buy">매매</b> · <b class="presale">분양권</b> 주요거래</p></div>
+    <div class="source">${(d.sourceLines || []).map(t => `<p>${esc(t)}</p>`).join("")}</div></header>`;
+  const notice = d.notice ? `<div class="notice">${esc(d.notice)}</div>` : "";
+  const summary = d.summary ? `<p class="summary">${esc(d.summary)}</p>` : "";
+  const body = d.sections.map(sec => `<section class="section theme-${sec.theme}">
+      <h2 class="section-title">${esc(sec.title)}</h2>
+      ${sec.type === "regions" ? renderRegions(sec) : renderTrades(sec)}
+    </section>`).join("");
+  document.getElementById("page").innerHTML = head + notice + summary + body;
+}
+
+render(DATA);
+</script>
+</body>
+</html>
