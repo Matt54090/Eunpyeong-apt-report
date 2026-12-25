@@ -89,3 +89,7 @@ GitHub Actions (cron 22:37 UTC = 07:37 KST, 수동 실행: check / backfill / da
 - 저장소 루트에 `CLAUDE.md` 작성(init 방식): 명령, 구조, 판정 규칙, 실제로 겪은 주의점, 작업 방식
 - 액션 버전 Node 24 메이저로 올림(e44eb9b), 인수인계 문서 `.handoff/HANDOFF.md` 작성(커밋 안 함)
 - 다음 확인: 2026-12-04 07:37 자동 실행 결과, 59㎡ 구간(50~65 vs 55~65) 결정
+
+## PR 자동 리뷰 추가 — 2026-12-25
+- `.github/workflows/claude-review.yml` 추가: PR을 열거나 초안을 풀 때, 저장소 주인이 `@claude review` 댓글을 달 때 Claude가 리뷰를 단다. 데이터 수집 워크플로(`daily.yml`)와는 따로 돌고, main에 바로 푸시하는 매일 데이터 커밋은 리뷰하지 않는다.
+- 비밀값 `CLAUDE_CODE_OAUTH_TOKEN`이 필요하다. 실제 실행은 [미확인]
