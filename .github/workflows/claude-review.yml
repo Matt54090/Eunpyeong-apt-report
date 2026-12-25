@@ -29,6 +29,15 @@ jobs:
           ref: refs/pull/${{ github.event.pull_request.number || github.event.issue.number }}/head
           fetch-depth: 1
 
+      # 줄에 달린 이전 댓글(Codex 포함)을 파일로 넘겨, 같은 지적을 되풀이하지 않게 합니다.
+      - name: 이전 줄 댓글 모으기
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ github.event.pull_request.number || github.event.issue.number }}
+        run: >-
+          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/comments"
+          --jq '.[] | {user: .user.login, path, line, body}' > .pr-inline-comments.jsonl
+
       - uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
@@ -44,7 +53,7 @@ jobs:
             이 PR은 반드시 리뷰합니다. 문서만 바뀌었거나, 변경이 작거나, Claude가 만들었거나, 이미 리뷰 댓글이 있어도 건너뛰지 마세요.
 
             순서
-            1. `gh pr view <번호> --json title,body,headRefOid,comments,reviews`로 설명, 최신 커밋, 이전 댓글을, `gh pr diff <번호>`로 변경 내용을 읽습니다.
+            1. `gh pr view <번호> --json title,body,headRefOid,comments,reviews`로 설명, 최신 커밋, 이전 댓글을, `gh pr diff <번호>`로 변경 내용을 읽습니다. 줄에 달린 이전 댓글은 저장소 맨 위의 `.pr-inline-comments.jsonl`에 있습니다(이 PR의 파일이 아님).
             2. 바뀐 파일과 관련 파일을 열어 앞뒤 맥락을 확인합니다. 바뀐 파일의 폴더와 상위 폴더에 CLAUDE.md나 AGENTS.md가 있으면 리뷰 기준으로 삼습니다.
             3. 이 PR이 새로 만든 문제만 찾습니다.
                - 코드·스크립트·설정: 잘못된 동작, 데이터 손실, 보안, 비밀값 노출
